@@ -1,0 +1,14 @@
+[project]
+name = "AngelLogics"
+version = "0.1.7"
+author = [
+    { name = "NeonAngelThreads", email = "pienadev495@gmail.com" }
+]
+description = "A simple CNF boolean expression generator, builder, and parser, supporting to serialize and deserialize boolean formulas from text expressions."
+readme = "README.md"
+requires-python = ">=3.6"
+dependencies = []
+
+[project.urls]
+"Homepage" = "https://github.com/NeonAngelThreads/AngelLogics"
+"Bug Tracker" = "https://github.com/NeonAngelThreads/AngelLogics/issues"

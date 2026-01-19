@@ -1,29 +1,32 @@
-from boolean_models.mutation_restart import Operator
-from core.Abstracts import AbstractEvaluable
-from core.util.Strings import StringUtils
+from src.angel_logics.core.abstracts import AbstractEvaluable
+from src.angel_logics.core.expressions.components.logic_operators import Operator
 
 
 class AtomicVariable(AbstractEvaluable):
-    neg = False
     value = True
     name = ""
 
     def __init__(self, name: str, value: bool = True, negation: bool = True) -> None:
         self.name = name
         self.value = value
-        self.neg = negation
+        self.negation = negation
 
-    def __eq__(self, other) -> bool:
-        return other.name == self.name
+    def __eq__(self, other: any) -> bool:
+        return str(other) == self.name
 
     def __str__(self) -> str:
-        prefix = "" if self.neg else "-"
+        prefix = "" if self.negation else "-"
         return prefix + self.name
+
+    @staticmethod
+    def from_text(string: str) -> "AtomicVariable":
+        neg: bool = not string.startswith("-")
+        return AtomicVariable(string.replace("-", "", 1), negation=neg)
 
     def evaluate(self, trues_input: list) -> bool:
         if self not in trues_input:
             return True
-        if self.neg:
+        if self.negation:
             return self.value
         else:
             return not self.value
@@ -47,8 +50,13 @@ class LinkedExpression(AbstractEvaluable):
             result += str(node.expression) + " " + node.operator.name + " "
             node = node.next_condition
         result += str(node.expression)
+        neg = "-" if not self.negation else ""
 
-        return "(" + result + ")"
+        return neg + "(" + result + ")"
+
+    def set_negation(self, neg: bool) -> "LinkedExpression":
+        self.negation = neg
+        return self
 
     def evaluate(self, trues_input: list) -> bool:
         result: bool = None
@@ -75,7 +83,7 @@ class LinkedExpression(AbstractEvaluable):
                 result = (result or new_result) and not (result and new_result)
 
             node = node.next_condition
-        return result
+        return not result if not self.negation else result
 
     def add(self, evaluable: AbstractEvaluable, operator: Operator = None) -> None:
         node = self
@@ -94,32 +102,3 @@ class LinkedExpression(AbstractEvaluable):
         while node.next_condition is not None:
             node = node.next_condition
             print(node.expression)
-
-
-class Condition(AbstractEvaluable):
-    left: AbstractEvaluable = None
-    right: AbstractEvaluable = None
-    operator = None
-
-    def __init__(self, left: AbstractEvaluable, right: AbstractEvaluable, operator: Operator = Operator.AND):
-        self.left = left
-        self.right = right
-        self.operator = operator
-
-    def __str__(self):
-        return "(" + str(self.left) + " " + str(self.operator) + " " + str(self.right) + ")"
-
-    def evaluate(self, inputs) -> bool:
-        if self.operator == Operator.IMPLIES:
-            return not self.left.evaluate(inputs) or self.right.evaluate(inputs)
-
-        elif self.operator == Operator.OR:
-            return self.left.evaluate(inputs) or self.right.evaluate(inputs)
-
-        elif self.operator == Operator.AND:
-            return self.left.evaluate(inputs) and self.right.evaluate(inputs)
-
-    def __eq__(self, other):
-        return (self.right == other.right and self.left == other.left) and \
-               (self.operator == other.operator)
-

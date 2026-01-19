@@ -36,4 +36,4 @@ class StringUtils:
 
     @staticmethod
     def normalize_string(string: str) -> str:
-        return " ".join(string.replace("\n", "").split(" "))
+        return " ".join(string.replace("\n", " ").replace("\t", " ").split())
